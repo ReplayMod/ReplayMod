@@ -253,7 +253,7 @@ public class PacketListener extends ChannelInboundHandlerAdapter {
     }
 
     @Override
-    public void channelInactive(ChannelHandlerContext ctx) {
+    public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         metaData.setDuration((int) lastSentPacket);
         saveMetaData();
 
@@ -325,6 +325,8 @@ public class PacketListener extends ChannelInboundHandlerAdapter {
 
             core.runLater(() -> guiSavingReplay.presentRenameDialog(outputPaths));
         }).start();
+
+        super.channelInactive(ctx);
     }
 
     @Override
