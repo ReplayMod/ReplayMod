@@ -36,6 +36,9 @@ public class FFmpegWriter implements FrameConsumer<BitmapFrame> {
     private final OutputStream outputStream;
     private final WritableByteChannel channel;
     private final String commandArgs;
+    private final StreamPipe stdoutPipe;
+    private final StreamPipe stderrPipe;
+    private final OutputStream exportLogOut;
     private volatile boolean aborted;
 
     private ByteArrayOutputStream ffmpegLog = new ByteArrayOutputStream(4096);
@@ -71,9 +74,11 @@ public class FFmpegWriter implements FrameConsumer<BitmapFrame> {
             throw new NoFFmpegException(e);
         }
         File exportLogFile = new File(MCVer.getMinecraft().runDirectory, "export.log");
-        OutputStream exportLogOut = new TeeOutputStream(new FileOutputStream(exportLogFile), ffmpegLog);
-        new StreamPipe(process.getInputStream(), exportLogOut).start();
-        new StreamPipe(process.getErrorStream(), exportLogOut).start();
+        exportLogOut = new TeeOutputStream(new FileOutputStream(exportLogFile), ffmpegLog);
+        stdoutPipe = new StreamPipe(process.getInputStream(), exportLogOut);
+        stderrPipe = new StreamPipe(process.getErrorStream(), exportLogOut);
+        stdoutPipe.start();
+        stderrPipe.start();
         outputStream = process.getOutputStream();
         channel = Channels.newChannel(outputStream);
     }
@@ -102,6 +107,21 @@ public class FFmpegWriter implements FrameConsumer<BitmapFrame> {
         } while (rem > 0);
 
         process.destroy();
+
+        // The process has now exited (or been destroyed), so the pipe threads will
+        // drain any remaining buffered output and then terminate at EOF. Join them
+        // so that the full ffmpeg log has been written to export.log/ffmpegLog
+        // before close() returns and callers parse it via getVideoFile();
+        // otherwise the log may be truncated/stale (fixes #804).
+        try {
+            stdoutPipe.join();
+            stderrPipe.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        IOUtils.closeQuietly(process.getInputStream());
+        IOUtils.closeQuietly(process.getErrorStream());
+        IOUtils.closeQuietly(exportLogOut);
     }
 
     @Override
