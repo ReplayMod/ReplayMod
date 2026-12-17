@@ -16,17 +16,22 @@ import static com.replaymod.core.versions.MCVer.*;
 
 public class SpectatorCameraController implements CameraController {
     private final CameraEntity camera;
+    private boolean sneakWasDown;
 
     public SpectatorCameraController(CameraEntity camera) {
         this.camera = camera;
+        this.sneakWasDown = getMinecraft().options.keySneak.isPressed();
     }
 
     @Override
     public void update(float partialTicksPassed) {
         MinecraftClient mc = getMinecraft();
-        if (mc.options.keySneak.wasPressed()) {
+        // Also check whether the key went down, in case another mod already took the press
+        boolean sneakDown = mc.options.keySneak.isPressed();
+        if (mc.options.keySneak.wasPressed() || sneakDown && !sneakWasDown) {
             ReplayModReplay.instance.getReplayHandler().spectateCamera();
         }
+        sneakWasDown = sneakDown;
 
         // Soak up all remaining key presses
         for (KeyBinding binding : Arrays.asList(mc.options.keyAttack, mc.options.keyUse,
