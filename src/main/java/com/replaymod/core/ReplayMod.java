@@ -93,6 +93,9 @@ public class ReplayMod implements Module, Scheduler {
         I18n.setI18n(net.minecraft.client.resource.language.I18n::translate);
 
         // Check Minecraft protocol version for compatibility
+        //#if MC>=26.4
+        //$$ com.replaymod.replaystudio.protocol.ExtraProtocolVersions.init(); // 26.4 is not known to the bundled ViaVersion
+        //#endif
         if (!ProtocolVersion.isRegistered(MCVer.getProtocolVersion()) && !Boolean.parseBoolean(System.getProperty("replaymod.skipversioncheck", "false"))) {
             minimalMode = true;
         }

@@ -69,7 +69,11 @@ public class ConnectionEventHandler {
             if (local) {
                 //#if MC>=10800
                 //#if MC>=11600
+                //#if MC>=26.4
+                //$$ if (mc.getSingleplayerServer().getWorldData().isDebugWorld()) {
+                //#else
                 if (mc.getServer().getWorld(World.OVERWORLD).isDebugWorld()) {
+                //#endif
                 //#else
                 //#if MC>=11400
                 //$$ if (mc.getServer().getWorld(DimensionType.OVERWORLD).getGeneratorType() == LevelGeneratorType.DEBUG_ALL_BLOCK_STATES) {

@@ -197,6 +197,24 @@ public class PacketListener extends ChannelInboundHandlerAdapter {
         if (!mc.isOnThread()) {
             // Note that we must use the same queue as regular packets, otherwise stuff will be out of order!
             //#if MC>=12109
+            //#if MC>=26.4
+            //$$ net.minecraft.network.PacketListener listener = channel.pipeline().get(net.minecraft.network.Connection.class).getPacketListener();
+            //$$ if (listener instanceof net.minecraft.network.PacketProcessor.Handler) {
+            //$$     mc.packetProcessor().scheduleIfPossible((net.minecraft.network.PacketListener & net.minecraft.network.PacketProcessor.Handler) listener, new net.minecraft.network.protocol.Packet<net.minecraft.network.PacketListener>() {
+            //$$         @Override
+            //$$         public net.minecraft.network.protocol.PacketType<? extends net.minecraft.network.protocol.Packet<net.minecraft.network.PacketListener>> type() {
+            //$$             return null;
+            //$$         }
+            //$$         @Override
+            //$$         public void handle(net.minecraft.network.PacketListener listener) {
+            //$$             save(packet);
+            //$$         }
+            //$$     });
+            //$$ } else {
+            //$$     // login phase listeners can no longer be used with the packet processor
+            //$$     mc.execute(() -> save(packet));
+            //$$ }
+            //#else
             //$$ mc.getPacketApplyBatcher().add(channel.pipeline().get(ClientConnection.class).getPacketListener(), new net.minecraft.network.packet.Packet<>() {
             //$$     @Override
             //$$     public net.minecraft.network.packet.PacketType<? extends net.minecraft.network.packet.Packet<net.minecraft.network.listener.PacketListener>> getPacketType() {
@@ -207,6 +225,7 @@ public class PacketListener extends ChannelInboundHandlerAdapter {
             //$$         save(packet);
             //$$     }
             //$$ });
+            //#endif
             //#else
             mc.send(() -> save(packet));
             //#endif
@@ -512,6 +531,12 @@ public class PacketListener extends ChannelInboundHandlerAdapter {
                 super.channelRead(ctx, msg);
                 return;
             }
+            //#if MC>=26.4
+            //$$ if (msg instanceof net.minecraft.network.protocol.login.ClientboundApplyOptionsPacket) {
+            //$$     super.channelRead(ctx, msg);
+            //$$     return;
+            //$$ }
+            //#endif
             if (msg instanceof LoginCompressionS2CPacket) {
                 super.channelRead(ctx, msg);
                 return;

@@ -1,0 +1,11 @@
+com.mojang.blaze3d.pipeline.RenderPipeline com.mojang.renderpearl.api.pipeline.RenderPipeline
+com.mojang.blaze3d.vertex.VertexFormat com.mojang.renderpearl.api.vertex.VertexFormat
+net.minecraft.client.renderer.pipeline.RenderPipelines net.minecraft.client.renderer.RenderPipelines
+
+net.minecraft.client.renderer.texture.TextureHandle net.minecraft.client.renderer.texture.AbstractTexture
+net.minecraft.client.renderer.texture.TextureResources net.minecraft.client.renderer.texture.DynamicTexture
+com.mojang.blaze3d.vertex.VertexFormatElement com.mojang.renderpearl.api.vertex.VertexFormatElement
+
+net.minecraft.client.resources.server.DownloadQueue net.minecraft.server.packs.DownloadQueue
+net.minecraft.network.protocol.login.ClientboundKeyPacket net.minecraft.network.protocol.login.ClientboundHelloPacket
+net.minecraft.network.protocol.login.ClientboundSetupCompressionPacket net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket

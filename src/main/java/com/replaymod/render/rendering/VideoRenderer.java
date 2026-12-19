@@ -539,7 +539,11 @@ public class VideoRenderer implements RenderInfo {
 
     private void tick() {
         //#if MC >= 1.21.11
+        //#if MC>=26.4
+        //$$ mc.getAtlasManager().tick();
+        //#else
         //$$ mc.getTextureManager().tick();
+        //#endif
         //#endif
 
         //#if MC>=10800 && MC<11400

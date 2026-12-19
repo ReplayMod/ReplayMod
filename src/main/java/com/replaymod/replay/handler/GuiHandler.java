@@ -320,7 +320,10 @@ public class GuiHandler extends EventRegistrations {
                     this::onButton
             ) {
                 @Override
-                //#if MC>=12111
+                //#if MC>=26.4
+                //$$ public void extractContents(GuiGraphicsExtractor context) {
+                //$$     super.extractContents(context);
+                //#elseif MC>=12111
                 //$$ public void drawIcon(DrawContext context, int mouseX, int mouseY, float delta) {
                 //$$     super.drawIcon(context, mouseX, mouseY, delta);
                 //#elseif MC>=12000

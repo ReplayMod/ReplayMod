@@ -542,7 +542,9 @@ class Patterns {
 
     @Pattern
     private static PositionedSoundInstance master(Identifier sound, float pitch) {
-        //#if MC>=10900
+        //#if MC>=26.4
+        //$$ return SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvent.createVariableRangeEvent(sound)), pitch, 0.25F);
+        //#elseif MC>=10900
         return PositionedSoundInstance.master(new SoundEvent(sound), pitch);
         //#elseif MC>=10800
         //$$ return PositionedSoundRecord.create(sound, pitch);

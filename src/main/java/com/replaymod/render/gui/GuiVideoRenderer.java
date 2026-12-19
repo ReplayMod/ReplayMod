@@ -89,7 +89,12 @@ public class GuiVideoRenderer extends GuiScreen implements Tickable {
         }
     }.setI18nLabel("replaymod.gui.rendering.cancel").setSize(150, 20);
 
+    //#if MC>=26.4
+    //$$ private net.minecraft.client.renderer.texture.TextureResources previewTexture;
+    //$$ private com.mojang.blaze3d.platform.NativeImage previewImage;
+    //#else
     private NativeImageBackedTexture previewTexture;
+    //#endif
     private boolean previewTextureDirty;
 
     {
@@ -242,7 +247,12 @@ public class GuiVideoRenderer extends GuiScreen implements Tickable {
 
         if (previewTexture == null) {
             //#if MC>=12105
+            //#if MC>=26.4
+            //$$ previewImage = new com.mojang.blaze3d.platform.NativeImage(videoWidth, videoHeight, true);
+            //$$ previewTexture = net.minecraft.client.renderer.texture.TextureResources.from2dImage(() -> "replaymod preview", previewImage);
+            //#else
             //$$ previewTexture = new NativeImageBackedTexture((String) null, videoWidth, videoHeight, true);
+            //#endif
             //#elseif MC>=11400
             previewTexture = new NativeImageBackedTexture(videoWidth, videoHeight, true);
             //#else
@@ -251,7 +261,11 @@ public class GuiVideoRenderer extends GuiScreen implements Tickable {
         }
 
         if (previewTextureDirty) {
+            //#if MC>=26.4
+            //$$ previewImage.writeToGpuTexture(com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder(), previewTexture.texture());
+            //#else
             previewTexture.upload();
+            //#endif
             previewTextureDirty = false;
         }
 
@@ -281,7 +295,11 @@ public class GuiVideoRenderer extends GuiScreen implements Tickable {
             buffer.mark();
             synchronized (this) {
                 //#if MC>=11400
+                //#if MC>=26.4
+                //$$ com.mojang.blaze3d.platform.NativeImage data = previewImage;
+                //#else
                 NativeImage data = previewTexture.getImage();
+                //#endif
                 assert data != null;
                 //#else
                 //$$ int[] data = previewTexture.getTextureData();

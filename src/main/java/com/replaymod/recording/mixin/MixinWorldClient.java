@@ -34,7 +34,11 @@ public abstract class MixinWorldClient extends World {
     @SuppressWarnings("ConstantConditions")
     protected MixinWorldClient() {
         //#if MC>=12102
+        //#if MC>=26.4
+        //$$ super(null, null, null, null, false, 0);
+        //#else
         //$$ super(null, null, null, null, false, false, 0, 0);
+        //#endif
         //#elseif MC>=11904
         //$$ super(null, null, null, null, null, false, false, 0, 0);
         //#elseif MC>=11900
