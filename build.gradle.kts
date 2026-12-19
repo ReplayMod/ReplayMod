@@ -101,6 +101,7 @@ dependencies {
             26_01_00 -> "0.144.3+26.1"
             26_02_00 -> "0.153.0+26.2"
             26_03_00 -> "0.162.0+26.3"
+            26_04_00 -> "0.169.3+26.4"
             else -> throw UnsupportedOperationException()
         }
         val fabricApiModules = mutableListOf(
@@ -186,6 +187,7 @@ dependencies {
 
     if (platform.isFabric) {
         val modMenuVersion = when {
+            mcVersion >= 26_04_00 -> "22.0.0-rc.2"
             mcVersion >= 26_03_00 -> "21.0.0"
             mcVersion >= 26_02_00 -> "20.0.0-beta.4"
             mcVersion >= 26_01_00 -> "18.0.0-alpha.8"

@@ -151,7 +151,11 @@ public abstract class OpenGlFrameCapturer<F extends Frame, D extends CaptureData
         //#else
         //$$ try (GpuBuffer gpuBuffer = device.createBuffer(null, BufferType.PIXEL_PACK, BufferUsage.STATIC_READ, getFrameWidth() * getFrameHeight() * 4)) {
         //#endif
+        //#if MC>=26.4
+        //$$     device.createCommandEncoder().copyTextureToBuffer(frameBuffer().getColorTexture(), gpuBuffer, 0, 0);
+        //#else
         //$$     device.createCommandEncoder().copyTextureToBuffer(frameBuffer().getColorAttachment(), gpuBuffer, 0, () -> {}, 0);
+        //#endif
             //#if MC >= 26.2
             //$$ try (GpuBufferSlice.MappedView view = gpuBuffer.map(true, false)) {
             //#elseif MC>=12106

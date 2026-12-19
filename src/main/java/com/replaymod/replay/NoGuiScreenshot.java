@@ -163,7 +163,11 @@ public class NoGuiScreenshot {
                     //$$ try (GpuBuffer gpuBuffer = device.createBuffer(null, BufferType.PIXEL_PACK, BufferUsage.STATIC_READ, frameWidth * frameHeight * 4)) {
                     //#endif
                     //$$     CommandEncoder cmd = device.createCommandEncoder();
+                    //#if MC>=26.4
+                    //$$     cmd.copyTextureToBuffer(mc.gameRenderer.mainRenderTarget().getColorTexture(), gpuBuffer, 0, 0);
+                    //#else
                     //$$     cmd.copyTextureToBuffer(mc.getFramebuffer().getColorAttachment(), gpuBuffer, 0, () -> {}, 0);
+                    //#endif
                         //#if MC >= 26.2
                         //$$ GpuFence fence = cmd.createFence();
                         //$$ cmd.submit();

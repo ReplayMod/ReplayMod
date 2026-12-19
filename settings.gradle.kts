@@ -49,6 +49,7 @@ val jGuiVersions = listOf(
         "26.1",
         "26.2",
         "26.3",
+        "26.4",
 )
 val replayModVersions = listOf(
         // "1.7.10",
@@ -88,6 +89,7 @@ val replayModVersions = listOf(
         "26.1",
         "26.2",
         "26.3",
+        "26.4",
 )
 
 rootProject.buildFileName = "root.gradle.kts"

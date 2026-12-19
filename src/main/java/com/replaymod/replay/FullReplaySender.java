@@ -577,6 +577,14 @@ public class FullReplaySender extends ChannelInboundHandlerAdapter implements Re
     protected Packet processPacket(Packet p) throws Exception {
         if (p instanceof LoginSuccessS2CPacket) {
             registry = registry.withLoginSuccess();
+            //#if MC>=26.4
+            //$$ // The recorded packet carries the encryption/compression flags of the original connection.
+            //$$ // The replay connection has neither, so the client must not try to enable them.
+            //$$ ClientboundLoginFinishedPacket loginFinished = (ClientboundLoginFinishedPacket) p;
+            //$$ if (loginFinished.options() != 0) {
+            //$$     return new ClientboundLoginFinishedPacket(loginFinished.gameProfile(), loginFinished.sessionId(), (byte) 0);
+            //$$ }
+            //#endif
             return p;
         }
         //#if MC>=12002
@@ -1001,14 +1009,18 @@ public class FullReplaySender extends ChannelInboundHandlerAdapter implements Re
     //$$     return new CommonPlayerSpawnInfo(
     //$$             org.dimensionType(),
     //$$             org.dimension(),
+    //#if MC<26.4
     //$$             org.seed(),
+    //#endif
     //$$             GameMode.SPECTATOR,
                 //#if MC >= 26.3
                 //$$ java.util.Optional.empty(),
                //#else
                 //$$ GameMode.SPECTATOR,
                 //#endif
+    //#if MC<26.4
     //$$             org.isDebug(),
+    //#endif
     //$$             org.isFlat(),
     //$$             org.lastDeathLocation(),
     //$$             org.portalCooldown()
@@ -1412,6 +1424,23 @@ public class FullReplaySender extends ChannelInboundHandlerAdapter implements Re
             runnable.run();
         } else {
             //#if MC>=12109
+            //#if MC>=26.4
+            //$$ net.minecraft.network.PacketListener listener = channel.pipeline().get(net.minecraft.network.Connection.class).getPacketListener();
+            //$$ if (listener instanceof net.minecraft.network.PacketProcessor.Handler) {
+            //$$     mc.packetProcessor().scheduleIfPossible((net.minecraft.network.PacketListener & net.minecraft.network.PacketProcessor.Handler) listener, new Packet<net.minecraft.network.PacketListener>() {
+            //$$         @Override
+            //$$         public net.minecraft.network.protocol.PacketType<? extends Packet<net.minecraft.network.PacketListener>> type() {
+            //$$             return null;
+            //$$         }
+            //$$         @Override
+            //$$         public void handle(net.minecraft.network.PacketListener listener) {
+            //$$             runnable.run();
+            //$$         }
+            //$$     });
+            //$$ } else {
+            //$$     mc.execute(runnable);
+            //$$ }
+            //#else
             //$$ mc.getPacketApplyBatcher().add(channel.pipeline().get(ClientConnection.class).getPacketListener(), new Packet<>() {
             //$$     @Override
             //$$     public net.minecraft.network.packet.PacketType<? extends Packet<PacketListener>> getPacketType() {
@@ -1422,6 +1451,7 @@ public class FullReplaySender extends ChannelInboundHandlerAdapter implements Re
             //$$         runnable.run();
             //$$     }
             //$$ });
+            //#endif
             //#elseif MC>=11400
             mc.execute(runnable);
             //#else
